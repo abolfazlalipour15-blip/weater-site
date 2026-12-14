@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="ATMOS - An atmospheric perspective on weather, air and light."
+    >
+
+    <meta name="theme-color" content="#0d0e10">
+
+    <title>ATMOS - Weather, beautifully observed.</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <script>
+        try {
+            const theme = localStorage.getItem("atmos-theme");
+
+            if (theme === "light" || theme === "dark") {
+                document.documentElement.dataset.theme = theme;
+            }
+        } catch (error) {
+            // Storage may be unavailable in private browsing.
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <a class="skip-link" href="#weather">Skip to weather</a>
+
+    <!-- Navigation -->
+    <header class="header" id="header">
+        <div class="container nav-container">
+
+            <a href="#home" class="logo" aria-label="ATMOS home">
+                <svg viewBox="0 0 42 42" aria-hidden="true">
+                    <circle cx="21" cy="21" r="16"></circle>
+                    <ellipse
+                        cx="21"
+                        cy="21"
+                        rx="20"
+                        ry="7"
+                        transform="rotate(-35 21 21)"
+                    ></ellipse>
+                    <circle
+                        cx="32"
+                        cy="10"
+                        r="2.4"
+                        fill="currentColor"
+                        stroke="none"
+                    ></circle>
+                </svg>
+
+                ATMOS
+            </a>
+
+            <nav class="navigation" id="navigation" aria-label="Main navigation">
+                <a href="#home" class="nav-link active">Overview</a>
+                <a href="#weather" class="nav-link">Weather</a>
+                <a href="#forecast" class="nav-link">Forecast</a>
+                <a href="#insights" class="nav-link">Insights</a>
+            </nav>
+
+            <div class="nav-actions">
+
+                <button
+                    class="icon-button"
+                    id="searchButton"
+                    aria-label="Search for a city"
+                    title="Search city"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="7"></circle>
+                        <path d="m16 16 5 5"></path>
+                    </svg>
+                </button>
+
+                <button
+                    class="theme-toggle"
+                    id="themeToggle"
+                    aria-label="Switch to light mode"
+                    aria-pressed="false"
+                >
+                    <span class="toggle-thumb"></span>
+
+                    <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M2 12h2M20 12h2
+                                 M5 5l1.5 1.5M17.5 17.5 19 19
+                                 M5 19l1.5-1.5M17.5 6.5 19 5">
+                        </path>
+                    </svg>
+
+                    <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z">
+                        </path>
+                    </svg>
+                </button>
+
+                <button
+                    id="menuButton"
+                    class="menu-button"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false"
+                    aria-controls="navigation"
+                >
+                    <span></span>
+                    <span></span>
+                </button>
+
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Immersive editorial hero -->
+        <section class="hero" id="home">
+
+            <div class="hero-light" aria-hidden="true"></div>
+
+            <div class="artwork" aria-hidden="true">
+                <div class="art-halo"></div>
+                <div class="art-sphere"></div>
+
+                <canvas id="atmosphereCanvas"></canvas>
+
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+
+                <span class="art-coordinate coordinate-top">01 / AIR</span>
+                <span class="art-coordinate coordinate-bottom">ATMOSPHERIC FIELD</span>
+            </div>
+
+            <div class="container hero-inner">
+
+                <div class="hero-content">
+
+                    <div class="eyebrow hero-eyebrow">
+                        <span class="status-dot"></span>
+                        <span id="heroStatus">Atmospheric observation</span>
+                    </div>
+
+                    <h1>
+                        Feel the<br>
+                        <span>atmosphere.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        A quieter way to experience the weather.
+                        Explore the changing relationship between
+                        air, light and the world around you.
+                    </p>
+
+                    <a href="#weather" class="primary-button">
+                        Explore weather
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6"></path>
+                        </svg>
+                    </a>
+
+                </div>
+
+                <div class="hero-weather">
+                    <div class="hero-location">
+                        <span class="small-label">Current observation</span>
+
+                        <button id="heroCityButton" class="city-button">
+                            <span id="heroCity">Amsterdam</span>
+                            <span aria-hidden="true">↗</span>
+                        </button>
+                    </div>
+
+                    <div class="hero-temp" id="heroTemp">18°</div>
+
+                    <div class="hero-condition">
+                        <span id="heroIcon" class="weather-icon"></span>
+                        <span id="heroCondition">Partly cloudy</span>
+                    </div>
+                </div>
+
+                <div class="hero-bottom">
+                    <a href="#weather" class="scroll-link">
+                        <span class="scroll-line"></span>
+                        Scroll to discover
+                    </a>
+
+                    <span class="hero-edition">
+                        ATMOS / WEATHER OBSERVATORY
+                    </span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Current weather -->
+        <section class="section container reveal" id="weather">
+
+            <div class="section-top">
+                <div class="section-index">
+                    <span>01</span>
+                    Current conditions
+                </div>
+
+                <div class="unit-switch" aria-label="Temperature unit">
+                    <button id="celsius" class="selected" aria-pressed="true">
+                        °C
+                    </button>
+                    <button id="fahrenheit" aria-pressed="false">
+                        °F
+                    </button>
+                </div>
+            </div>
+
+            <div class="weather-heading">
+                <div>
+                    <button class="location-heading" id="locationButton">
+                        <span id="cityName">Amsterdam</span>
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"></path>
+                        </svg>
+                    </button>
+
+                    <p id="locationDetails" class="muted">
+                        Netherlands
+                    </p>
+                </div>
+
+                <div class="local-time">
+                    <span id="localTime">--:--</span>
+                    <span id="localDate" class="muted">Local time</span>
+                </div>
+            </div>
+
+            <div class="current-weather">
+
+                <div class="temperature-block">
+                    <div class="temperature">
+                        <span id="temperature">18</span><sup>°</sup>
+                    </div>
+
+                    <div class="condition-line">
+                        <span id="currentIcon" class="weather-icon"></span>
+                        <span id="condition">Partly cloudy</span>
+                    </div>
+
+                    <p class="high-low">
+                        High <span id="highTemp">21°</span>
+                        <span class="separator"></span>
+                        Low <span id="lowTemp">12°</span>
+                    </p>
+                </div>
+
+                <div class="metrics">
+
+                    <article class="metric">
+                        <div class="metric-header">
+                            <span class="metric-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 3S5 11 5 15a7 7 0 0 0 14 0c0-4-7-12-7-12Z"></path>
+                                    <path d="M9 16a3 3 0 0 0 3 3"></path>
+                                </svg>
+                            </span>
+                            Humidity
+                        </div>
+
+                        <strong id="humidity">72%</strong>
+
+                        <div class="progress-track">
+                            <span id="humidityBar"></span>
+                        </div>
+                    </article>
+
+                    <article class="metric">
+                        <div class="metric-header">
+                            <span class="metric-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 8h12a3 3 0 1 0-3-3M3 12h16a2 2 0 1 1-2 2M3 16h8a3 3 0 1 1-3 3"></path>
+                                </svg>
+                            </span>
+                            Wind speed
+                        </div>
+
+                        <strong id="wind">14 km/h</strong>
+                        <p id="windDirection" class="metric-note">Southwest</p>
+                    </article>
+
+                    <article class="metric">
+                        <div class="metric-header">
+                            <span class="metric-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0Z"></path>
+                                    <path d="M12 10v7"></path>
+                                </svg>
+                            </span>
+                            Feels like
+                        </div>
+
+                        <strong id="feelsLike">17°</strong>
+                        <p class="metric-note">Apparent temperature</p>
+                    </article>
+
+                    <article class="metric">
+                        <div class="metric-header">
+                            <span class="metric-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 18a10 10 0 1 1 18 0"></path>
+                                    <path d="m12 14 5-5"></path>
+                                    <circle cx="12" cy="14" r="1.5"></circle>
+                                </svg>
+                            </span>
+                            Pressure
+                        </div>
+
+                        <strong id="pressure">1016 hPa</strong>
+                        <p class="metric-note">Mean sea level</p>
+                    </article>
+
+                </div>
+            </div>
+
+            <div class="data-status">
+                <span id="dataStatus" role="status">
+                    Loading atmospheric data...
+                </span>
+
+                <button class="text-button" id="refreshButton">
+                    Refresh
+                    <span aria-hidden="true">↻</span>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- Hourly weather -->
+        <section class="section container reveal" id="forecast">
+
+            <div class="section-top">
+                <div class="section-index">
+                    <span>02</span>
+                    Forecast
+                </div>
+
+                <span class="small-label">Next 24 hours</span>
+            </div>
+
+            <div class="section-title-row">
+                <h2>Through the <em>day.</em></h2>
+
+                <div class="arrow-controls">
+                    <button
+                        class="icon-button"
+                        id="hourlyPrev"
+                        aria-label="Previous hours"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 12H5m6-6-6 6 6 6"></path>
+                        </svg>
+                    </button>
+
+                    <button
+                        class="icon-button"
+                        id="hourlyNext"
+                        aria-label="Next hours"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14m-6-6 6 6-6 6"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chart-shell">
+
+                <div class="chart-heading">
+                    <span>Temperature trend</span>
+                    <span id="chartRange">24H / °C</span>
+                </div>
+
+                <svg
+                    id="temperatureChart"
+                    viewBox="0 0 1000 220"
+                    preserveAspectRatio="none"
+                    role="img"
+                    aria-label="Hourly temperature chart"
+                ></svg>
+
+                <div class="chart-labels" id="chartLabels"></div>
+
+            </div>
+
+            <div
+                class="hourly-strip"
+                id="hourlyForecast"
+                tabindex="0"
+                aria-label="Hourly weather forecast"
+            ></div>
+
+        </section>
+
+        <!-- Seven-day editorial forecast -->
+        <section class="section container reveal">
+
+            <div class="weekly-layout">
+
+                <div class="weekly-intro">
+                    <div class="section-index">
+                        <span>03</span>
+                        Seven-day forecast
+                    </div>
+
+                    <h2>The week<br><em>ahead.</em></h2>
+
+                    <p class="body-copy" id="weekSummary">
+                        A closer look at the changing conditions
+                        over the coming days.
+                    </p>
+                </div>
+
+                <div class="weekly-list" id="weeklyForecast"></div>
+
+            </div>
+
+        </section>
+
+        <!-- Environmental insights -->
+        <section class="section container reveal" id="insights">
+
+            <div class="section-top">
+                <div class="section-index">
+                    <span>04</span>
+                    Environmental insights
+                </div>
+            </div>
+
+            <h2>Beyond <em>temperature.</em></h2>
+
+            <div class="insights-grid">
+
+                <article class="insight-panel solar-panel">
+
+                    <div class="insight-heading">
+                        <h3>Sun & light</h3>
+                        <span class="small-label">Solar cycle</span>
+                    </div>
+
+                    <div class="solar-visual">
+                        <svg
+                            viewBox="0 0 400 180"
+                            role="img"
+                            aria-label="Sunrise and sunset arc"
+                        >
+                            <defs>
+                                <linearGradient id="solarGradient">
+                                    <stop offset="0%" stop-color="currentColor" stop-opacity=".12"></stop>
+                                    <stop offset="50%" stop-color="currentColor" stop-opacity=".9"></stop>
+                                    <stop offset="100%" stop-color="currentColor" stop-opacity=".12"></stop>
+                                </linearGradient>
+                            </defs>
+
+                            <path
+                                d="M25 148 Q200 -108 375 148"
+                                stroke="url(#solarGradient)"
+                                stroke-width="1.5"
+                                fill="none"
+                            ></path>
+
+                            <path
+                                d="M10 148H390"
+                                stroke="currentColor"
+                                stroke-opacity=".2"
+                                stroke-dasharray="4 6"
+                            ></path>
+
+                            <circle cx="25" cy="148" r="3" fill="currentColor"></circle>
+                            <circle cx="375" cy="148" r="3" fill="currentColor"></circle>
+
+                            <g id="sunPosition">
+                                <circle r="22" fill="currentColor" opacity=".06"></circle>
+                                <circle r="13" fill="currentColor" opacity=".12"></circle>
+                                <circle r="6" fill="currentColor"></circle>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="solar-times">
+                        <div>
+                            <span>Sunrise</span>
+                            <strong id="sunrise">06:24</strong>
+                        </div>
+
+                        <div>
+                            <span>Sunset</span>
+                            <strong id="sunset">20:41</strong>
+                        </div>
+                    </div>
+
+                    <p id="daylight" class="insight-note">
+                        14h 17m of daylight
+                    </p>
+
+                </article>
+
+                <article class="insight-panel air-panel">
+
+                    <div class="insight-heading">
+                        <h3>Air quality</h3>
+                        <span class="small-label">US AQI</span>
+                    </div>
+
+                    <div class="aqi-content">
+                        <div class="aqi-number" id="aqiValue">32</div>
+
+                        <div>
+                            <span class="aqi-label" id="aqiLabel">Good</span>
+                            <p class="muted" id="aqiDescription">
+                                Air quality is satisfactory.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="aqi-scale">
+                        <div class="aqi-marker" id="aqiMarker"></div>
+                    </div>
+
+                    <div class="aqi-scale-labels">
+                        <span>0</span>
+                        <span>50</span>
+                        <span>100</span>
+                        <span>150</span>
+                        <span>200</span>
+                        <span>250</span>
+                        <span>300+</span>
+                    </div>
+
+                    <div class="pollutants">
+                        <div>
+                            <span>PM2.5</span>
+                            <strong id="pm25">7.2 µg/m³</strong>
+                        </div>
+
+                        <div>
+                            <span>PM10</span>
+                            <strong id="pm10">14.6 µg/m³</strong>
+                        </div>
+                    </div>
+
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Atmospheric statistics -->
+        <section class="section container reveal statistics">
+
+            <div class="section-top">
+                <div class="section-index">
+                    <span>05</span>
+                    Today's atmosphere
+                </div>
+            </div>
+
+            <div class="statistics-grid">
+                <article>
+                    <span>UV index</span>
+                    <strong id="uvIndex">3.2</strong>
+                    <p id="uvDescription">Moderate</p>
+                </article>
+
+                <article>
+                    <span>Cloud cover</span>
+                    <strong id="cloudCover">42%</strong>
+                    <p>Current sky coverage</p>
+                </article>
+
+                <article>
+                    <span>Precipitation</span>
+                    <strong id="rainChance">20%</strong>
+                    <p>Highest probability today</p>
+                </article>
+
+                <article>
+                    <span>Visibility</span>
+                    <strong id="visibility">18 km</strong>
+                    <p>Current horizontal range</p>
+                </article>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+
+            <div class="footer-main">
+                <div>
+                    <span class="small-label">A different perspective.</span>
+                    <div class="footer-logo">ATMOS<span>.</span></div>
+                </div>
+
+                <a href="#home" class="back-top">
+                    Back to top
+                    <span>↑</span>
+                </a>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© <span id="year"></span> ATMOS</span>
+
+                <span>
+                    Weather data by
+                    <a
+                        href="https://open-meteo.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >Open-Meteo</a>
+                    · Air quality by
+                    <a
+                        href="https://atmosphere.copernicus.eu/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >CAMS</a>
+                </span>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- Accessible city search -->
+    <dialog class="search-dialog" id="searchDialog">
+
+        <div class="search-content">
+
+            <div class="search-heading">
+                <span class="section-index">Find a location</span>
+
+                <button
+                    class="icon-button"
+                    id="closeSearch"
+                    aria-label="Close search"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="searchForm">
+                <div class="search-input-wrap">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="7"></circle>
+                        <path d="m16 16 5 5"></path>
+                    </svg>
+
+                    <input
+                        type="search"
+                        id="citySearch"
+                        placeholder="Search a city..."
+                        aria-label="City name"
+                        autocomplete="off"
+                        autofocus
+                    >
+                </div>
+            </form>
+
+            <p id="searchStatus" class="search-status" aria-live="polite">
+                Popular locations
+            </p>
+
+            <div class="search-results" id="searchResults"></div>
+
+        </div>
+    </dialog>
+
+</body>
+</html>
